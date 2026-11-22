@@ -157,6 +157,25 @@ accepted.
 
 `go/mapio/internal/` holds what no consumer may reach: the contract test helper and `schemasync`.
 
+**Quake 1 fence textures.** `mapfile` reads a face texture written with a leading `{` (`{fence`,
+`{grate1`: the alpha-masked convention ericw-tools compiles) as one name, stores it verbatim and
+writes it back verbatim, so `q1map-to-apmap` and back keep it byte for byte. Only that spelling is
+joined: a `{` immediately followed, on the same line, by an ordinary name, in a face's texture
+position. A `{` followed by whitespace, a line end, another brace, a parenthesis or a quoted string
+is still a brace, refused as `expected texture name after face points` at the brace's position, and
+a quoted texture name is refused as before. ericw-tools and the TypeScript reader split on
+whitespace alone and accept those words; this parser stays stricter.
+
+```go
+doc, err := mapfile.ParseNamed("{\n\"classname\" \"worldspawn\"\n{\n"+
+	"( 0 0 0 ) ( 0 1 0 ) ( 0 0 1 ) {fence 0 0 0 1 1\n}\n}\n", "fence.map")
+// err == nil; doc.Entities()[0].Brushes()[0].Faces()[0].Texture() == "{fence"
+```
+
+```bash
+go test ./go/mapio/mapfile -run Fence -v   # the fence spelling, its round trip and its refusals
+```
+
 Package-level `apmap` functions such as `Validate`, `SemanticProblems` and `ReadableVersions` read a
 process default (`apmap.SetContract`) that nothing here sets. They exist for a service that loads one
 contract at startup. `mapio.Convert` and `mapio.Validate` never read it.

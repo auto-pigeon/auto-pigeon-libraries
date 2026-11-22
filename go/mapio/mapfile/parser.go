@@ -363,7 +363,7 @@ func (p *parser) parseFace() (Face, error) {
 	if err != nil {
 		return Face{}, err
 	}
-	texture, err := p.expect(tokenAtom, "expected texture name after face points")
+	texture, err := p.parseTextureName()
 	if err != nil {
 		return Face{}, err
 	}
@@ -421,6 +421,29 @@ func (p *parser) parseFace() (Face, error) {
 		return Face{}, err
 	}
 	return NewClassicFace(p1, p2, p3, texture.value, xOffset, yOffset, rotation, xScale, yScale, tail), nil
+}
+
+// parseTextureName reads a face's texture name: an atom, or a Quake 1 fence name.
+//
+// Quake 1 names its alpha-masked "fence" textures with a leading `{` (`{fence`,
+// `{grate1`), which ericw-tools compiles and Q3Map2-style whitespace tokenizers
+// read as one word. The tokenizer here splits `{` off everywhere, so in this one
+// position a brace token immediately followed, on the same line, by an atom is
+// joined back into the name it was written as. Everything else keeps the brace
+// grammar: a `{` followed by whitespace, a line end, another delimiter or a quoted
+// string is still a brace, refused here as a missing texture name at the brace's
+// own position, and a `{`-prefixed word outside a texture position is untouched.
+// The name is stored verbatim and Write emits it verbatim, so it round-trips.
+func (p *parser) parseTextureName() (token, error) {
+	if p.check(tokenLBrace) {
+		brace := p.tokens[p.index]
+		// The EOF token always follows the last real token, so index+1 exists.
+		if name := p.tokens[p.index+1]; name.kind == tokenAtom && name.line == brace.line && name.column == brace.column+1 {
+			p.index += 2
+			return token{kind: tokenAtom, value: brace.value + name.value, line: brace.line, column: brace.column}, nil
+		}
+	}
+	return p.expect(tokenAtom, "expected texture name after face points")
 }
 
 // parseTextureAxis reports a malformed axis against the position of the opening
