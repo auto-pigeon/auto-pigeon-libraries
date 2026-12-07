@@ -44,9 +44,32 @@ const ALLOWED = {
 /** Genuinely binary assets. Everything else is read as text, NUL bytes or not. */
 const BINARY = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.pdf', '.zip', '.gz', '.wad', '.lmp', '.pak']);
 
+/**
+ * What `.gitignore` excludes at the repository root, as directory names: dependencies, build output, and
+ * the two local-only caches. Used only when there is no git repository to ask.
+ */
+const IGNORED_DIRECTORIES = new Set(['.git', 'node_modules', 'dist', 'graft', '.trail']);
+
+/** The same file set without git: a managed test run stages the tree as a tar, which has no `.git`. */
+function walkedFiles(directory = REPO_ROOT) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) return IGNORED_DIRECTORIES.has(entry.name) ? [] : walkedFiles(full);
+    return entry.isFile() ? [path.relative(REPO_ROOT, full)] : [];
+  });
+}
+
 function repositoryFiles() {
-  const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: REPO_ROOT, encoding: 'utf8' });
-  return [...new Set(listed.split('\0').filter(Boolean))].sort()
+  let listed;
+  try {
+    listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\0');
+  } catch (error) {
+    // Only "there is no repository here" falls back. A missing git binary or any other failure is a
+    // real fault in the scan and stays one, rather than quietly scanning a different file set.
+    if (!/not a git repository/i.test(String(error.stderr))) throw error;
+    listed = walkedFiles();
+  }
+  return [...new Set(listed.filter(Boolean))].sort()
     .filter((relative) => { const full = path.join(REPO_ROOT, relative); return fs.existsSync(full) && fs.lstatSync(full).isFile(); });
 }
 
