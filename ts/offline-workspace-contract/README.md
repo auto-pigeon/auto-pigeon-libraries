@@ -68,6 +68,32 @@ every role *except* Overlord. An owner who left would leave the workspace ownerl
 role above Overlord to request. Anything reasoning "higher rank implies the capability" is wrong
 about those two today, not hypothetically — `capabilities.test.mjs` pins it.
 
+## One open Real-time Session per Overlord
+
+A rule of the Real-time model, recorded here because an escalation meets it. It adds nothing to this
+package's schema.
+
+- A user owns at most **one open Real-time Session** as Overlord, across the whole deployment: not
+  one per map, browser, device or collaboration instance. Open means `creating`, `active`,
+  `suspended`, `interrupted`, `recovering` or `closing`. `ended` and `failed` are terminal, any number
+  of them may exist, and a start that no instance could serve is `failed` so it cannot lock its owner
+  out.
+- Reopening or recovering that session is allowed, and joining other people's sessions is unaffected.
+- **AUB is the only authority** for admitting a start, because only it sees every session. AUC hosts
+  the session AUB names and applies no owner rule of its own; a client shows AUB's answer.
+- A second start is refused `409 overlord_session_already_open` and creates nothing. Its parameters
+  are `session_id`, `state`, `session_name`, `map_id` and `canonical_path` of **the caller's own**
+  session, and nothing about anybody else's.
+- **An escalation is a start**: the incumbent who accepts becomes the linked session's Overlord. Here
+  the code stays this taxonomy's `linked_session_creation_failed` (clients switch on it), with
+  `blocked_by: "overlord_session_already_open"`, and `existing_session` holding those same five
+  members, answered only to that incumbent. This case is a rule refusing, not a component failing.
+  The usual refusal comes before any write, so the request stays pending.
+- Data that already held several open sessions for one user is reported to the operator and never
+  ended or deleted automatically.
+- A load or benchmark run of N sessions uses N distinct Overlords through the public routes. No
+  setting turns the rule off.
+
 ## The state machines
 
 Nine of them. The important one is `asset_collaboration`, and its shape is the product decision that
