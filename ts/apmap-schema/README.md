@@ -390,6 +390,23 @@ numbers that are finite — are not expressible in it and are a validator's job.
 1.0 rejection vectors pass this schema for exactly that reason; that is the design, not a gap.
 `SEMANTICS.md` in this package is the rule catalogue.
 
+### Where the two validators differ today: `identity-divergence/`
+
+`SEM-8` (every object carries `derived_from` under `id_policy: "derived"`) and `SEM-10` (an id is the
+digest of its `derived_from`) bind every entity, brush, face and patch. The Go validator refuses a
+violation on any of them. The TypeScript inspector reports `SEM-8` as a warning for an entity only,
+and `SEM-10` not at all. `SEMANTICS.md` §11a says why that is kept and what a writer must do.
+`test-vectors/identity-divergence/` pins it: seven schema-valid documents, each the fully-derived
+`valid/q3-patch-derived-ids.apmap` with one declared mutation, and an `index.json` recording what each
+validator does with each. They are deliberately not in `semantic_invalid`. To see the Go half and the
+TypeScript half agree with the index:
+
+```bash
+go test ./go/mapio -run IdentityDivergence          # from the repository root
+(cd ts/mapio && npx vitest run test/identityDivergence.test.ts)
+(cd ts/apmap-schema && node --test test/identity-divergence.test.mjs)
+```
+
 ## Tests
 
 ```bash

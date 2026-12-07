@@ -1,0 +1,107 @@
+{
+  "apmap_version": "1.5",
+  "description": "Where the validators DISAGREE about identity provenance today, pinned so that neither side can move by accident (AULIBS #18, NEW_1010). Every vector is a SCHEMA-VALID document, built from valid/q3-patch-derived-ids.apmap by exactly one declared mutation, so a difference between validators is about that mutation and nothing else. SEMANTICS.md §11 says SEM-8 (every object carries derived_from under id_policy 'derived') and SEM-10 (an id equals its derivation digest) bind every object. The Go validator (go/mapio/apmap, which AUB and AUE consume) refuses a violation on every object kind. The TypeScript inspector (ts/mapio) reports SEM-8 for an ENTITY only, as a WARNING that is not a contract violation, and does not report SEM-10 at all. That difference is deliberate for now: raising it would make the browser write gate refuse every legacy map saved before AUP 120G, which is AUP #22's decision to make, and it cannot be changed here without changing the ts/mapio source that AUP vendors byte for byte. These vectors are therefore NOT in the semantic_invalid set (whose claim is that every conforming validator refuses them). When the divergence is closed, move the vectors that agree into semantic_invalid and delete their entries here; the tests that read this file fail the day either side moves.",
+  "base": "valid/q3-patch-derived-ids.apmap",
+  "positive": {
+    "file": "../valid/q3-patch-derived-ids.apmap",
+    "why": "The unmutated base: every entity, brush, face and patch carries a derived_from whose digest is its id. Both validators accept it, and identity analysis finds nothing to repair.",
+    "go": { "problems": 0, "identity_problems": 0 },
+    "ts": { "sem_issues": [], "contract_violations": 0, "identity_analysis": { "status": "clean", "sem8": 0, "sem10": 0 } }
+  },
+  "vectors": [
+    {
+      "file": "entity-missing-derived-from.apmap",
+      "mutation": { "remove_derived_from": "entity" },
+      "rule": "SEM-8",
+      "subject": "entity",
+      "relation": "agree-on-rule-differ-on-severity",
+      "why": "The one object kind the TypeScript inspector checks. The control: it proves the inspector sees SEM-8 at all, so the silence for the other kinds is scope and not a broken check.",
+      "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-8 entities[0]:" },
+      "ts": {
+        "sem_issues": [{ "rule": "SEM-8", "severity": "warning", "path": "/entities/0" }],
+        "contract_violations": 0,
+        "identity_analysis": { "status": "unsupported", "sem8": 0, "sem10": 0 }
+      }
+    },
+    {
+      "file": "brush-missing-derived-from.apmap",
+      "mutation": { "remove_derived_from": "brush" },
+      "rule": "SEM-8",
+      "subject": "brush",
+      "relation": "go-refuses-ts-silent",
+      "why": "AULIBS #18's own case. Go and AUE refuse it; the browser inspector says nothing and the write gate admits it. AUP's identity-repair Save works around this by running its own analysis.",
+      "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-8 entities[0].content[1]:" },
+      "ts": {
+        "sem_issues": [],
+        "contract_violations": 0,
+        "identity_analysis": { "status": "repairable", "sem8": 1, "sem10": 0 }
+      }
+    },
+    {
+      "file": "face-missing-derived-from.apmap",
+      "mutation": { "remove_derived_from": "face", "face_index": 2 },
+      "rule": "SEM-8",
+      "subject": "face",
+      "relation": "go-refuses-ts-silent",
+      "why": "The same as a brush, one level down: a face is an identified object too (SEMANTICS.md section 3.5).",
+      "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-8 entities[0].content[1].faces[2]:" },
+      "ts": {
+        "sem_issues": [],
+        "contract_violations": 0,
+        "identity_analysis": { "status": "repairable", "sem8": 1, "sem10": 0 }
+      }
+    },
+    {
+      "file": "patch-missing-derived-from.apmap",
+      "mutation": { "remove_derived_from": "patch" },
+      "rule": "SEM-8",
+      "subject": "patch",
+      "relation": "go-refuses-ts-silent",
+      "why": "SEMANTICS.md says SEM-8 and SEM-10 cover a patch like any other object. Go refuses it. The TypeScript inspector is silent, AND AUP's identity analysis reports the document 'clean', so a Save that demands 'clean' admits a patch the extractor refuses: a hole in the workaround, recorded for AUP.",
+      "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-8 entities[0].content[2]:" },
+      "ts": {
+        "sem_issues": [],
+        "contract_violations": 0,
+        "identity_analysis": { "status": "clean", "sem8": 0, "sem10": 0 }
+      }
+    },
+    {
+      "file": "legacy-partial-provenance.apmap",
+      "mutation": { "remove_derived_from": ["entity", "brush", "face:0", "face:5"] },
+      "rule": "SEM-8",
+      "subject": "entity+brush+2 faces",
+      "relation": "go-refuses-ts-reports-one",
+      "why": "The shape an editor older than AUP 120G left: provenance dropped from some objects and kept on others. Go counts four violations; the inspector reports one warning, for the entity, and no contract violation.",
+      "go": { "problems": 4, "identity_problems": 4, "first_problem_prefix": "SEM-8 entities[0]:" },
+      "ts": {
+        "sem_issues": [{ "rule": "SEM-8", "severity": "warning", "path": "/entities/0" }],
+        "contract_violations": 0,
+        "identity_analysis": { "status": "unsupported", "sem8": 0, "sem10": 0 }
+      }
+    },
+    {
+      "file": "brush-id-is-not-its-derivation.apmap",
+      "mutation": { "set_brush_id": "brs_00000000000000ff" },
+      "rule": "SEM-10",
+      "subject": "brush",
+      "relation": "go-refuses-ts-silent",
+      "why": "SEM-10: the brush id is not the digest of the derived_from record beside it. Go refuses it. The inspector never reports SEM-10 (its header calls the rule uncheckable from the document, but mapio's apmapIdMatchesDerivation checks it and identity analysis finds it).",
+      "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-10 entities[0].content[1]:" },
+      "ts": {
+        "sem_issues": [],
+        "contract_violations": 0,
+        "identity_analysis": { "status": "repairable", "sem8": 0, "sem10": 1 }
+      }
+    },
+    {
+      "file": "minted-brush-without-derived-from.apmap",
+      "mutation": { "set_id_policy": "minted", "remove_derived_from": "brush" },
+      "rule": null,
+      "subject": "brush",
+      "relation": "agree-clean",
+      "why": "The negative control: under id_policy 'minted' a missing derived_from is not a fault, so neither validator may report one. A check that fires here is checking the wrong thing.",
+      "go": { "problems": 0, "identity_problems": 0 },
+      "ts": { "sem_issues": [], "contract_violations": 0, "identity_analysis": { "status": "clean", "sem8": 0, "sem10": 0 } }
+    }
+  ]
+}

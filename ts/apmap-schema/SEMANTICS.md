@@ -1137,6 +1137,43 @@ edit deletes a member object, group membership is updated in the *same* map
 transaction — there is no window in which the document is inconsistent, and no
 dangling one-member group is ever written.
 
+## 11a. SEM-8 and SEM-10: how each validator classifies them today
+
+§11 binds SEM-8 and SEM-10 to **every** identified object — entity, brush, face and patch — and does
+not make either a warning (SEM-7 is the only rule §11 marks that way). Two validators in this
+repository do not yet agree on that, and **this section records the disagreement rather than leaving
+it to be found**. It is a description of today, not an endorsement of the difference.
+
+| validator | SEM-8 on an entity | SEM-8 on a brush, face or patch | SEM-10 (an id is not its derivation) |
+| --- | --- | --- | --- |
+| `go/mapio/apmap` — what AUB's validate endpoint and AUE consume | refused | refused | refused |
+| `ts/mapio` `inspectApmapText` — what the browser editor runs | a **warning** | not reported | not reported |
+
+Under the TypeScript inspector SEM-8 is therefore never a *contract violation*:
+`apmapContractViolations`, the write gate, counts errors only. A document with a brush that carries no
+`derived_from` under `id_policy: "derived"` passes that gate and is refused by AUB and AUE.
+
+**Why it stays this way for now.** Raising the TypeScript classification would make the write gate
+refuse every map saved before the editor stopped writing false provenance, which is a decision about
+stored user maps that belongs to the editor's owner (AUP #22), not to a library default. The same
+change would alter `ts/mapio`, which the editor vendors byte for byte. Decoding is unaffected either
+way: validation is on demand, so no map is refused *opening* by either validator.
+
+**What a writer must do meanwhile.** A writer that must not emit a document the Go validator refuses
+cannot rely on `apmapContractViolations` for these two rules. It states its own, stricter rule and
+checks identity itself. `analyseApmapIdentity` finds SEM-8 and SEM-10 on brushes and faces; it does not
+examine a patch, and an entity without a record makes its answer `unsupported` rather than a finding.
+
+**How it is pinned.** `test-vectors/identity-divergence/` holds schema-valid documents, each the
+fully-derived base `valid/q3-patch-derived-ids.apmap` with one declared mutation, and an `index.json`
+recording what **each** validator does with each. The Go suite (`go/mapio/identity_divergence_test.go`),
+the TypeScript suite (`ts/mapio/test/identityDivergence.test.ts`) and this package's own
+(`test/identity-divergence.test.mjs`, which proves each vector is the base plus its one mutation and
+nothing else) read that one index, so neither side can move without a test naming it. These vectors are
+deliberately **not** in `semantic_invalid`, whose claim is that every conforming validator refuses its
+members. When the TypeScript classification is brought into line, the vectors that then agree move into
+`semantic_invalid` and their entries leave the divergence index in the same change.
+
 ## 12. Canonical serialization rules
 
 Two producers given the same document must emit the same bytes.
