@@ -1,0 +1,11 @@
+{
+  "about": "Quake III admission differential (AULIBS #2), read by ts/mapio/test/quake3Admission.test.ts and go/mapio/quake3_admission_test.go alike. Each row is what parsing, importing (validation off), explicit validation and exporting answer TODAY. Import is tolerant: the no-worldspawn and 65-face collinear rows are admitted and only explicit validation refuses them. `import` and `export` are the refusal code, or empty when the step succeeds. `document_sha256` is over the canonical APMap text without its producer and producer_version lines. Changing an `import` value is a product decision, not a test fix.",
+  "mixed_brush_export": "map_export_quake3_mixed_brush",
+  "rows": {
+    "ordinary.map": { "faces": 6, "import": "", "rejected": [], "validate": [], "export": "", "document_sha256": "" },
+    "no-worldspawn.map": { "faces": 6, "import": "", "rejected": [], "validate": ["SEM-9"], "export": "", "document_sha256": "" },
+    "collinear-64.map": { "faces": 64, "import": "quake3_import_brush_illegal", "rejected": ["not_convex"], "validate": [], "export": "", "document_sha256": "" },
+    "collinear-65.map": { "faces": 65, "import": "", "rejected": [], "validate": ["SEM-5"], "export": "", "document_sha256": "" },
+    "../q3-mixed.map": { "faces": 0, "import": "", "rejected": [], "validate": [], "export": "map_export_quake3_mixed_syntax", "document_sha256": "" }
+  }
+}

@@ -1,0 +1,12 @@
+// Authored for @auto-pigeon/mapio admission differential (NEW_1034): one box in a worldspawn, the accepted control. Original work, Apache-2.0.
+{
+"classname" "worldspawn"
+{
+( 0 64 16 ) ( 64 64 16 ) ( 64 0 16 ) mapio/admission 0 0 0 0.5 0.5
+( 0 0 0 ) ( 64 0 0 ) ( 64 64 0 ) mapio/admission 0 0 0 0.5 0.5
+( 64 0 16 ) ( 64 64 16 ) ( 64 64 0 ) mapio/admission 0 0 0 0.5 0.5
+( 0 64 16 ) ( 0 0 16 ) ( 0 0 0 ) mapio/admission 0 0 0 0.5 0.5
+( 64 64 16 ) ( 0 64 16 ) ( 0 64 0 ) mapio/admission 0 0 0 0.5 0.5
+( 0 0 16 ) ( 64 0 16 ) ( 64 0 0 ) mapio/admission 0 0 0 0.5 0.5
+}
+}
