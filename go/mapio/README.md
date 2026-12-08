@@ -231,8 +231,21 @@ These are preserved behaviour, not defects this module quietly fixes:
 - **Quake III.** `apmap-to-q3map` refuses, whole and by code, what Q3Map2 would misread; the other
   `.map` writers refuse any patch or brush-primitives face rather than dropping it. A Quake III file
   mixing Classic and `brushDef` brushes imports and cannot be written back as one file
-  (`q3map_mixed_file_syntax`: Q3Map2 reads one brush syntax per file). Comments and whitespace of a
-  source `.map` are not kept; the written map is a fixed point of read-and-write from the first trip.
+  (`map_export_quake3_mixed_syntax`: Q3Map2 reads one brush syntax per file); one brush mixing them
+  is `map_export_quake3_mixed_brush`. Both codes are the ones `ts/mapio` throws. Comments and
+  whitespace of a source `.map` are not kept; the written map is a fixed point of read-and-write from
+  the first trip.
+- **Quake III import does not validate**, in either language. It refuses a brush it can show is
+  impossible, and admits a file with no worldspawn (`SEM-9`) and a brush of more than 64 faces with a
+  collinear face (`SEM-5`: convexity is not enumerated past 64 faces). Explicit validation is what
+  refuses those documents:
+
+  ```sh
+  # converts: tolerant import
+  auto-pigeon-mapio convert --q3map-to-apmap --input no-worldspawn.map --output out
+  # refuses, citing SEM-9
+  auto-pigeon-mapio convert --q3map-to-apmap --validate --input no-worldspawn.map --output out
+  ```
 - **`.map` output drops `groups` and `authorship`.** The format has no word for them.
 
 ## Provenance

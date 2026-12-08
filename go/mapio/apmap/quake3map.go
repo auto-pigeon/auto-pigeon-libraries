@@ -120,14 +120,15 @@ func (e *Quake3MapError) Error() string {
 
 func (e *Quake3MapError) Unwrap() error { return ErrAPMap }
 
-// Stable refusal codes.
+// Stable refusal codes. The two mixed-syntax codes carry the TypeScript writer's names
+// (MapExportError in ts/mapio), so a client reads one code for one refusal in either language.
 const (
 	Q3MapCodeMalformed          = "q3map_document_malformed"
 	Q3MapCodeGameUnsupported    = "q3map_game_unsupported"
 	Q3MapCodeDialectUnsupported = "q3map_dialect_unsupported"
 	Q3MapCodeVersionUnsupported = "q3map_version_unsupported"
-	Q3MapCodeMixedBrush         = "q3map_mixed_brush_syntax"
-	Q3MapCodeMixedSyntax        = "q3map_mixed_file_syntax"
+	Q3MapCodeMixedBrush         = "map_export_quake3_mixed_brush"
+	Q3MapCodeMixedSyntax        = "map_export_quake3_mixed_syntax"
 	Q3MapCodeContentInvalid     = "q3map_content_invalid"
 	Q3MapCodePropertyInvalid    = "q3map_property_invalid"
 	Q3MapCodeBrushInvalid       = "q3map_brush_invalid"
