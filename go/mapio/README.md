@@ -237,14 +237,15 @@ These are preserved behaviour, not defects this module quietly fixes:
   the first trip.
 - **Quake III import does not validate**, in either language. It refuses a brush it can show is
   impossible, and admits a file with no worldspawn (`SEM-9`) and a brush of more than 64 faces with a
-  collinear face (`SEM-5`: convexity is not enumerated past 64 faces). Explicit validation is what
-  refuses those documents:
+  collinear face (`SEM-5`: convexity is not enumerated past 64 faces). Validation, asked for with
+  `Options.Validate`, is what refuses those documents. The Companion's converter always asks; the
+  extractor asks unless told not to:
 
   ```sh
-  # converts: tolerant import
-  auto-pigeon-mapio convert --q3map-to-apmap --input no-worldspawn.map --output out
+  # converts: validation turned off, tolerant import
+  auto-pigeon-extractor convert --q3map-to-apmap --validate-off --input no-worldspawn.map --output out
   # refuses, citing SEM-9
-  auto-pigeon-mapio convert --q3map-to-apmap --validate --input no-worldspawn.map --output out
+  auto-pigeon-extractor convert --q3map-to-apmap --input no-worldspawn.map --output out
   ```
 - **`.map` output drops `groups` and `authorship`.** The format has no word for them.
 
