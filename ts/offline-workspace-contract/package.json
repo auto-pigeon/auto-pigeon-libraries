@@ -23,6 +23,7 @@
     "./schema/machines": "./schema/offline-workspace-state-machines.json",
     "./schema/policy": "./schema/offline-workspace-policy.json",
     "./schema/asset-types": "./schema/offline-workspace-asset-types.json",
+    "./schema/public-responses": "./schema/offline-workspace-public-responses-1.0.schema.json",
     "./fixtures": "./fixtures/index.json",
     "./package.json": "./package.json"
   },

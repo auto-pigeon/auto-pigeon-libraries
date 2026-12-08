@@ -31,6 +31,7 @@ LEASE_INACTIVITY_TIMEOUT_MS;                   // 1800000
 | `schema/offline-workspace-state-machines.json` | 9 machines, 48 transitions, their guards, timestamps and idempotency identities |
 | `schema/offline-workspace-policy.json` | The durations and bounds, each labelled `product` or `contract_default` |
 | `schema/offline-workspace-asset-types.json` | What can be attached, and which types are mutable or Real-time eligible |
+| `schema/offline-workspace-public-responses-1.0.schema.json` | The discovery responses AUB serves: the public card plus its added keys, and the detail. Not vendored; AUB and AUG read it from here |
 | `fixtures/` | The cross-language fixture set, including the two exhaustive golden matrices |
 
 The JSON is the authority; `src/` is a **reader** for it, not a second copy. AUB is Go, AUC and AUP

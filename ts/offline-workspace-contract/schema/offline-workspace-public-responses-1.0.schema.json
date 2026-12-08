@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://auto-pigeon.dev/schema/offline-workspace-public-responses-1.0.schema.json",
+  "title": "Auto-Pigeon Offline Shared Workspace public responses 1.0",
+  "description": "The discovery responses AUB serves. A file of its own, so the entity contract that AUB, AUC and AUP vendor byte for byte does not change when a read model gains a caller-relative key. The same additive-only rule applies.",
+  "$defs": {
+    "schema_version": {
+      "description": "The version of THIS contract, carried on every entity so a mixed store is readable. A record whose version this build does not implement is refused with unsupported_contract_version, never reinterpreted.",
+      "const": "1.0"
+    },
+    "id": {
+      "description": "A stable opaque identifier. Bounded and character-restricted, and deliberately NOT pinned to AUB's current 15-character PocketBase form: an id shape is a persistence detail, and pinning one into a cross-repository contract turns a future storage migration into a wire break. What the contract does insist on is that every reference in it is an id — never a name, a nickname or a filename.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$"
+    },
+    "role": {
+      "description": "The four frozen role names. The same four names the Real-time model uses, in a different scope; the containing object says which.",
+      "enum": [
+        "overlord",
+        "lord",
+        "knight",
+        "pilgrim"
+      ]
+    },
+    "workspace_public_card_response": {
+      "description": "What a discovery route serves for one workspace: every workspace_public_card field plus the picture, the effective ceiling and three facts about the caller. Added keys are optional, so a server that stops sending one stays within the contract. Served by GET /api/public-workspaces (rows), and by GET /api/friend-workspaces and /api/friend-workspaces/{id} to an accepted friend of the owner.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "workspace_id",
+        "name",
+        "owner_display_name",
+        "member_count",
+        "asset_count",
+        "join_available"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description_excerpt": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "owner_display_name": {
+          "description": "Display identity, never an e-mail address and never an account identifier a viewer could use to address the owner.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "member_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_members": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "asset_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "map_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "join_available": {
+          "type": "boolean"
+        },
+        "screenshot": {
+          "description": "The stored filename of the workspace's picture. A client composes the file URL from its own backend address.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "member_limit": {
+          "description": "The effective ceiling, resolved from max_members and the platform maximum.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "is_member": {
+          "description": "About the CALLER.",
+          "type": "boolean"
+        },
+        "viewer_role": {
+          "description": "About the CALLER. Absent for a non-member.",
+          "$ref": "#/$defs/role"
+        },
+        "joinable_by_viewer": {
+          "description": "About the CALLER.",
+          "type": "boolean"
+        }
+      }
+    },
+    "workspace_public_detail_response": {
+      "description": "GET /api/public-workspaces/{id}: the card response plus three bounded lists. No account identifier appears anywhere in it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "workspace_id",
+        "name",
+        "owner_display_name",
+        "member_count",
+        "asset_count",
+        "join_available",
+        "members",
+        "maps",
+        "textures"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description_excerpt": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "owner_display_name": {
+          "description": "Display identity, never an e-mail address and never an account identifier a viewer could use to address the owner.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "member_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_members": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "asset_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "map_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "join_available": {
+          "type": "boolean"
+        },
+        "screenshot": {
+          "description": "The stored filename of the workspace's picture. A client composes the file URL from its own backend address.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "member_limit": {
+          "description": "The effective ceiling, resolved from max_members and the platform maximum.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "is_member": {
+          "description": "About the CALLER.",
+          "type": "boolean"
+        },
+        "viewer_role": {
+          "description": "About the CALLER. Absent for a non-member.",
+          "$ref": "#/$defs/role"
+        },
+        "joinable_by_viewer": {
+          "description": "About the CALLER.",
+          "type": "boolean"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/public_member_summary"
+          }
+        },
+        "maps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/public_map_summary"
+          }
+        },
+        "textures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/public_texture_summary"
+          }
+        },
+        "members_truncated": {
+          "type": "boolean"
+        },
+        "maps_truncated": {
+          "type": "boolean"
+        },
+        "textures_truncated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "public_member_summary": {
+      "description": "A member as a stranger may see them. ref is stable within one workspace and addresses nobody.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "display_name",
+        "role",
+        "is_owner"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "is_owner": {
+          "type": "boolean"
+        }
+      }
+    },
+    "public_map_summary": {
+      "description": "An attached map of a public workspace.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "map_id"
+      ],
+      "properties": {
+        "map_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "public_texture_summary": {
+      "description": "A texture source a public workspace declares.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id"
+      ],
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
