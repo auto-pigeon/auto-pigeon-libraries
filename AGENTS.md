@@ -128,10 +128,9 @@ These are unconditional. Everything else is routed.
   consumers were checked and how — the commands and their results, not the claim. A change that
   breaks a listed consumer is not forbidden; it is *reportable*.
   `docs/agent/aulibs.used-by.md` is the protocol, both halves.
-- **Agents may read and run sibling repositories.** Do not edit, stage, commit, or push a sibling
-  unless the active prompt names it as a mutation target. The one sanctioned exception runs the
-  other way — a consumer repository adding itself to a package's `used-by.json` — and it covers
-  that single file.
+- **Sibling repositories and `$MAPPER_ROOT` are readable and writable** (HITL 2026-12-08,
+  `../AGENTS.md`). A consumer that adopts a package adds itself
+  to that package's `used-by.json`.
 - **Commit normally on task completion.** This repository follows the PB/AUC/AUG convention, **not**
   AUP's ask-first rule. One commit per prompt, and only what the library needs to build, test and
   be understood: source, tests, fixtures, package/config files, `used-by.json`, documentation.

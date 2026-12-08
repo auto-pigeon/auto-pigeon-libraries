@@ -15,5 +15,11 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "additionalDirectories": [
+      "..",
+      "../../mapper"
+    ]
   }
 }
