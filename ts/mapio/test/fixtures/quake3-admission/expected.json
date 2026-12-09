@@ -1,11 +1,12 @@
 {
-  "about": "Quake III admission differential (AULIBS #2), read by ts/mapio/test/quake3Admission.test.ts and go/mapio/quake3_admission_test.go alike. Each row is what parsing, importing (validation off), explicit validation and exporting answer TODAY. Import is tolerant: the no-worldspawn and 65-face collinear rows are admitted and only explicit validation refuses them. `import` and `export` are the refusal code, or empty when the step succeeds. `document_sha256` is over the canonical APMap text without its producer and producer_version lines. Changing an `import` value is a product decision, not a test fix.",
+  "about": "Quake III admission differential (AULIBS #2), read by ts/mapio/test/quake3Admission.test.ts and go/mapio/quake3_admission_test.go alike. Each row is what parsing, importing (validation off), explicit validation and exporting answer TODAY. Import is tolerant: the no-worldspawn and 65-face collinear rows are admitted and only explicit validation refuses them. `parse_errors` is how many errors the parser reports (absent means none; any parse error makes import refuse). `import` and `export` are the refusal code, or empty when the step succeeds. `document_sha256` is over the canonical APMap text without its producer and producer_version lines. Changing an `import` value is a product decision, not a test fix.",
   "mixed_brush_export": "map_export_quake3_mixed_brush",
   "rows": {
     "ordinary.map": { "faces": 6, "import": "", "rejected": [], "validate": [], "export": "", "document_sha256": "d470ccb85e17018c0db70c270841205dcc424553f31d91a79bfce25038e889f5" },
     "no-worldspawn.map": { "faces": 6, "import": "", "rejected": [], "validate": ["SEM-9"], "export": "", "document_sha256": "27855eb01de3533147ec925479d2dad7032b1d797891309ec57f99f6d8a44e42" },
     "collinear-64.map": { "faces": 64, "import": "quake3_import_brush_illegal", "rejected": ["not_convex"], "validate": [], "export": "", "document_sha256": "" },
     "collinear-65.map": { "faces": 65, "import": "", "rejected": [], "validate": ["SEM-5"], "export": "", "document_sha256": "0d04d45ac86d1b3ad44bcf45d8868f16a15e9d112afb74cb4865a4a3681211f2" },
+    "parse-error.map": { "faces": 0, "parse_errors": 1, "import": "quake3_import_parse", "rejected": [], "validate": [], "export": "", "document_sha256": "" },
     "../q3-mixed.map": { "faces": 0, "import": "", "rejected": [], "validate": [], "export": "map_export_quake3_mixed_syntax", "document_sha256": "" }
   }
 }

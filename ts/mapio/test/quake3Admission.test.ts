@@ -15,7 +15,7 @@ import { CURRENT_SCHEMA, READABLE_SCHEMAS } from './support/contract.ts';
 
 const DIR = new URL('./fixtures/quake3-admission/', import.meta.url);
 
-type Row = { faces: number; import: string; rejected: string[]; validate: string[]; export: string; document_sha256: string };
+type Row = { faces: number; parse_errors?: number; import: string; rejected: string[]; validate: string[]; export: string; document_sha256: string };
 const expected = JSON.parse(readFileSync(new URL('expected.json', DIR), 'utf8')) as { mixed_brush_export: string; rows: Record<string, Row> };
 
 const read = (file: string) => {
@@ -35,7 +35,7 @@ const exportCode = (text: string): string => {
 describe('Quake III admission differential', () => {
   it.each(Object.entries(expected.rows))('%s parses, imports, validates and exports as recorded', (file, row) => {
     const { parsed, run } = read(file);
-    expect(parsed.errors).toEqual([]);
+    expect(parsed.errors.length).toBe(row.parse_errors ?? 0);
     if (row.faces) expect(parsed.stats.faces).toBe(row.faces);
 
     if (row.import) {

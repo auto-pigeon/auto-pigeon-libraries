@@ -24,6 +24,7 @@ type quake3Admission struct {
 	MixedBrushExport string `json:"mixed_brush_export"`
 	Rows             map[string]struct {
 		Faces          int      `json:"faces"`
+		ParseErrors    int      `json:"parse_errors"`
 		Import         string   `json:"import"`
 		Rejected       []string `json:"rejected"`
 		Validate       []string `json:"validate"`
@@ -88,8 +89,8 @@ func TestQuake3AdmissionDifferential(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(parsed.Errors) != 0 {
-				t.Fatalf("parse errors: %v", parsed.Errors)
+			if len(parsed.Errors) != row.ParseErrors {
+				t.Fatalf("parse errors = %d (%v), want %d", len(parsed.Errors), parsed.Errors, row.ParseErrors)
 			}
 			if row.Faces != 0 && parsed.Stats.Faces != row.Faces {
 				t.Fatalf("faces = %d, want %d", parsed.Stats.Faces, row.Faces)
@@ -107,6 +108,10 @@ func TestQuake3AdmissionDifferential(t *testing.T) {
 				}
 				if !reflect.DeepEqual(codes, row.Rejected) {
 					t.Fatalf("rejected codes = %v, want %v", codes, row.Rejected)
+				}
+				// Asking for validation cannot soften a refusal: the same typed error comes first.
+				if _, err := admissionConvert(t, "q3map-to-apmap", name, data, true); !errors.As(err, &refused) || refused.Code != row.Import {
+					t.Fatalf("import with validation = %v; want refusal %s", err, row.Import)
 				}
 				return
 			}
