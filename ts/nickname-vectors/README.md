@@ -44,7 +44,7 @@ same name. The verdict words are the closed vocabularies `test/vectors.test.mjs`
 
 ## Where TypeScript and Go differ today
 
-Eight rows, from the file (a lone surrogate, NV-32, is carried in the clients' test source because
+Seven rows, from the file (a lone surrogate, NV-32, is carried in the clients' test source because
 JSON parsers refuse it; the server's JSON decoder turns it into U+FFFD, which is NV-31).
 
 | Row | Input | TypeScript client | Go server | What a person meets | Alignment moves what users can enter? |
@@ -56,7 +56,13 @@ JSON parsers refuse it; the server's JSON decoder turns it into U+FFFD, which is
 | NV-31 | U+FFFD replacement character | **accepts** | refuses (`utf8`) | one wasted round trip, then a format error | no if the client tightens; **yes** if the server loosens |
 | NV-33 | unassigned code point (U+0378) | **accepts** | refuses (`unassigned`) | as NV-31 | same |
 | NV-34 | noncharacter (U+FFFF) | **accepts** | refuses (`unassigned`) | as NV-31 | same |
-| NV-35 | emoji added in Unicode 16 | **accepts** | refuses (`unassigned`; the server's tables are Unicode 15.0.0) | a person using a current emoji is refused by the server | **yes** if the server's tables are updated |
+| NV-35 | emoji added in Unicode 16 | accepts | accepts, **with the pinned toolchain's Unicode 17.0.0 tables**; refuses (`unassigned`) when built with a toolchain whose tables are older | none today; a toolchain change moves it | **yes**, silently, if the toolchain moves backwards |
+
+NV-35 is listed because the *server* column depends on the Go toolchain that built the server: the
+Dockerfile pins go1.27.4, whose `unicode` tables are 17.0.0 and which accepts the emoji; an older
+toolchain (Unicode 15.0.0, as the server was first measured) refuses it. A server suite that runs
+this file should fail loudly, naming `unicode.Version`, when its toolchain differs from the one
+the column was recorded with, rather than report a rule change that is a toolchain change.
 
 Each row's resolution is the **owner's decision** before anything changes: tightening a client to
 the server's answer moves no accepted name (the server already refuses it); loosening the server, or

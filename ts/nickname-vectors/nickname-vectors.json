@@ -7,8 +7,8 @@
     "server: AUB's verdict on the raw input. serverSent: its verdict on sent, when that differs.",
     "repeat: the input is that many copies of input.",
     "NV-32 (a lone surrogate) is not here: Vite's JSON parser refuses it. The test file carries it, and AUB's JSON decoder turns it into U+FFFD, which is NV-31.",
-    "Only auto-pigeon-gallery's suite runs this file. The server column was checked at auto-pigeon-backend 2a2d903 by a one-off test in a staged copy, and AUB does not run it yet.",
-    "auto-pigeon runs byte-identical client functions (273c562f) but does not run this file."
+    "The server column is AUB's verdict when built with the Go toolchain its Dockerfile pins (go1.27.4, Unicode 17.0.0 tables). A toolchain with older tables refuses newer emoji (NV-35 is `unassigned` under Unicode 15.0.0): the server column moves with the toolchain, the client column does not.",
+    "The canonical copy lives in auto-pigeon-libraries ts/nickname-vectors. Every consumer keeps a byte-identical copy and runs it through its own validator (AULIBS #3, alternative B)."
   ],
   "names": [
     { "id": "NV-01", "why": "two words", "input": "Ada Lovelace", "client": "ok", "server": "ok" },
@@ -44,7 +44,7 @@
     { "id": "NV-31", "why": "replacement character", "input": "Grace�", "client": "ok", "server": "utf8" },
     { "id": "NV-33", "why": "unassigned code point", "input": "Grace͸", "client": "ok", "server": "unassigned" },
     { "id": "NV-34", "why": "noncharacter", "input": "Grace￿", "client": "ok", "server": "unassigned" },
-    { "id": "NV-35", "why": "emoji added in Unicode 16", "input": "Grace 🫩", "client": "ok", "server": "unassigned" }
+    { "id": "NV-35", "why": "emoji added in Unicode 16", "input": "Grace 🫩", "client": "ok", "server": "ok" }
   ],
   "keys": [
     { "id": "NK-01", "why": "case", "a": "Andrea", "b": "andrea", "same": true },

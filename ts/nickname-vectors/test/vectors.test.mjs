@@ -62,7 +62,7 @@ test("the rows where a client and the server disagree are the recorded set", () 
   const disagree = vectors.names
     .filter((row) => (word[row.client] ?? row.client) !== row.server)
     .map((row) => row.id);
-  assert.deepEqual(disagree, ["NV-27", "NV-28", "NV-29", "NV-30", "NV-31", "NV-33", "NV-34", "NV-35"]);
+  assert.deepEqual(disagree, ["NV-27", "NV-28", "NV-29", "NV-30", "NV-31", "NV-33", "NV-34"]);
 });
 
 test("compareCopies: identical, one byte different, and missing", () => {
