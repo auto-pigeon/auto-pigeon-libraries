@@ -94,3 +94,43 @@ turn a report about a bug into a second bug.
 Widening the envelope, the taxonomy or the redaction rules means editing the JSON *and* its tests.
 `src/validate.mjs` is allowed to exist beside a real schema engine only because `test/contract.test.mjs`
 runs **ajv** over the same cases and fails if the two disagree.
+
+### Decision: the AUG carrier is `subsystem`, not new codes (AULIBS #4, Andrea 2026-12-09)
+
+Andrea approved **C′** in the `NEW_1069` session: **AUG keeps the single code `aug.error`, and its
+distinctions travel on the envelope's `subsystem` field.** No code is added to
+`incident-codes.json`, so no consumer copy changes and no drift test moves. Two measured facts
+decided it: grouping in GlitchTip is `[component, code, subsystem, operation]`, so splitting codes
+along today's subsystems adds no grouping (the codes would be derived from the subsystem), and only
+a reason-grained carrier separates failures that are one issue today. The precedent is the launcher:
+one code, `aut.launch_failed`, distinguished by `subsystem`.
+
+What is decided, and who does it:
+
+- **AUG-owning lane** (not this repository): in `src/incidents/reasons.ts` the four backend
+  reasons stop sharing `subsystem: 'aub'` and become `aub.unreachable` (`aubUnavailable`),
+  `aub.timeout` (`aubTimeout`), `aub.endpoint_missing` (`aubEndpointMissing`) and `aub.refused`
+  (`aubRefused`), through the existing fingerprint path, with the stale comment saying the
+  messages keep groups distinct corrected (they do not group; the message is not in the
+  fingerprint). All four match the envelope's subsystem pattern and the bug-report `recent_name`
+  pattern. Expectations to update: `auth/authIncidents.test.ts`, `e2e/faults.test.tsx`,
+  `gallery/timeout.test.ts`, `incidents/incidents.test.ts`, `incidents/transport.test.ts`.
+  Proof required there: one test that the four reasons on one operation give four distinct
+  fingerprints, and one that repeating the same failure on the same operation keeps one
+  fingerprint.
+- **Here:** this paragraph. "Which errors does AUG have" is answered by AUG's reason table, not by
+  `incident-codes.json`; this module is where AULIBS records that. Do not edit the package
+  `README.md` or `incident-codes.json` for it: both are copied into consumers, and an edit turns
+  their drift tests red for no contract change.
+- **Consequence to tell an operator:** the four backend failures become new GlitchTip issues, and
+  the old `subsystem:aub` issues stop receiving events; a saved search or alert rule in the live
+  GlitchTip project that filters on exactly `subsystem:aub` stops matching. No repository carries
+  one (searched AUT, AUTEL, AUG, AUB, AUP for a `subsystem` filter naming `aub`); the live project's
+  saved searches and alert rules are not in any repository and were not inspected, so someone with
+  access checks them when the AUG change is released.
+
+A different decision later (explicit AUG codes) is a six-copy change in this order, and not a
+decision this paragraph pre-empts: AULIBS (`incident-codes.json`, `bug-report-rules.json`
+`incident_areas.by_code`, the README, the code list in `test/contract.test.mjs`); then AUB, AUE and
+AUCOM re-copy their embedded directories and AUG and AUC re-vendor, each with its own exactness
+test; AUP follows by rebuilding.
