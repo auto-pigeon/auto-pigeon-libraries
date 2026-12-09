@@ -1,0 +1,21 @@
+{
+  "name": "@auto-pigeon/nickname-vectors",
+  "version": "1.0.0",
+  "description": "The one canonical vector file for the nickname rule (what a nickname may contain, and when two are the same name) and the check that every consumer's copy is byte-identical to it. Data and a checker only — no nickname implementation lives here.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "nickname-vectors.json",
+    "scripts",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./nickname-vectors.json",
+    "./vectors": "./nickname-vectors.json",
+    "./check-copies": "./scripts/check-copies.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
