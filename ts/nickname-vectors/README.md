@@ -24,11 +24,12 @@ scripts/check-copies.mjs     are these copies byte-identical to the canonical fi
 3. **Check the copy against the canonical file**, from the consumer's suite or by hand:
 
    ```bash
-   node scripts/check-copies.mjs ../auto-pigeon-gallery/src/auth/nickname-vectors.json \
-                                 ../auto-pigeon/frontend/src/test/nickname-vectors.json \
-                                 ../auto-pigeon-backend/internal/social/testdata/nickname-vectors.json
+   # from ts/nickname-vectors, with the sibling checkouts beside this repository
+   node scripts/check-copies.mjs ../../../auto-pigeon-gallery/src/auth/nickname-vectors.json \
+                                 ../../../auto-pigeon/frontend/src/test/nickname-vectors.json \
+                                 ../../../auto-pigeon-backend/internal/social/testdata/nickname-vectors.json
    # canonical <sha256>
-   # ok       <sha256> ../auto-pigeon-gallery/src/auth/nickname-vectors.json
+   # ok       <sha256> ../../../auto-pigeon-gallery/src/auth/nickname-vectors.json
    # exit 0 when every copy is identical, 1 when one differs or is missing, 2 with no arguments
    ```
 
