@@ -62,6 +62,13 @@ to this repository.** The first adoption in each repo makes that call and
 records it there.
 
 
+### A copy carries `LICENSE` and `NOTICE` (owner, 2026-12-10, AULIBS #5)
+
+A consumer that copies a package, or builds one into something it distributes, carries this
+repository's `LICENSE` and `NOTICE` beside each copy and in the distributed build. Copy the files
+that apply to what was copied (`ts/mapio` has its own pair; everything else takes the root pair),
+byte for byte, from the same revision as the copy, and compare them in the consumer's drift test.
+
 ## 7. No Dockerfile
 
 This repository ships libraries, not a service. The standing workspace rule
