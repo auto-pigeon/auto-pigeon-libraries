@@ -132,6 +132,13 @@ Note that a local-path dependency points outside a consuming repository's Docker
 build context, so a consumer that builds an image has to decide how `docker
 build` resolves it. See [`AGENTS.md`](AGENTS.md) §5.
 
+A copy of a package, and anything you distribute with it compiled in, carries `LICENSE` and `NOTICE`
+(`ts/mapio` has its own pair):
+
+```sh
+cp LICENSE NOTICE ../auto-pigeon-gallery/vendor/incident-contract/
+```
+
 ## What does not live here: the Auto-Pigeon artwork
 
 The Auto-Pigeon logo and its animations are not in this repository, and a
