@@ -25,7 +25,8 @@ scripts/check-copies.mjs     are these copies byte-identical to the canonical fi
 
    ```bash
    node scripts/check-copies.mjs ../auto-pigeon-gallery/src/auth/nickname-vectors.json \
-                                 ../auto-pigeon/frontend/src/services/nickname-vectors.json
+                                 ../auto-pigeon/frontend/src/test/nickname-vectors.json \
+                                 ../auto-pigeon-backend/internal/social/testdata/nickname-vectors.json
    # canonical <sha256>
    # ok       <sha256> ../auto-pigeon-gallery/src/auth/nickname-vectors.json
    # exit 0 when every copy is identical, 1 when one differs or is missing, 2 with no arguments

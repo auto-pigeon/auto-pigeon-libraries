@@ -1,4 +1,20 @@
 {
   "package": "ts/nickname-vectors",
-  "consumers": []
+  "consumers": [
+    {
+      "repo": "auto-pigeon",
+      "usage": "src/test/nicknameVectors.test.ts runs every name row through the editor's own nicknameIssue / sanitizeNickname (services/pocketbase.ts) against the byte-identical copy frontend/src/test/nickname-vectors.json; the test pins the canonical SHA-256 and also byte-compares when an AULIBS checkout is beside it. Test only; AUP #426.",
+      "added": "2026-12-10"
+    },
+    {
+      "repo": "auto-pigeon-backend",
+      "usage": "internal/social/nickname_vectors_test.go runs the server column through social.ValidateNickname and the key rows through social.NicknameKey against the byte-identical copy internal/social/testdata/nickname-vectors.json; it pins the canonical SHA-256, byte-compares when an AULIBS checkout is beside it, and fails by name when the toolchain's unicode.Version is not 17.0.0. Test only; AUB #106.",
+      "added": "2026-12-10"
+    },
+    {
+      "repo": "auto-pigeon-gallery",
+      "usage": "src/auth/nicknameVectors.test.ts runs every name row through the gallery's own nicknameIssue / sanitizeNickname (src/auth/pocketbase.ts) against the byte-identical copy src/auth/nickname-vectors.json; it pins the canonical SHA-256 and also byte-compares when an AULIBS checkout is beside it. Test only; AUG #33.",
+      "added": "2026-12-10"
+    }
+  ]
 }
