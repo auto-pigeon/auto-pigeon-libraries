@@ -153,6 +153,7 @@ These are unconditional. Everything else is routed.
   exact next action. **Never leave a repository dirty** (HITL 2026-11-17): `run-queue.sh` fails a
   dirty tree, so commit every leftover file (one you did not make in its own commit) or
   `.gitignore` it.
+- <!-- emulation-policy-route/1 --> Emulation is forbidden unless Andrea (HITL) explicitly authorizes that specific operation during execution of this prompt. If no approved native route exists, use a verified existing artifact, cross-compile without running target programs where appropriate, or record the step blocked. Detail, the guards and the native routes: `auto-pigeon-tools/docs/agent/aut.emulation-policy.md`.
 - <!-- unfinished-work-custody/1 --> **Unfinished work is parked on a named branch** (HITL, `NEW_1142`). Before ending
   a task, checkpoint intentional unfinished source changes on a named local branch in this
   repository and leave the checkout on `main`. Record the branch, checkpoint SHA, base, remaining
