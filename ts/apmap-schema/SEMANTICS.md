@@ -1161,8 +1161,15 @@ way: validation is on demand, so no map is refused *opening* by either validator
 
 **What a writer must do meanwhile.** A writer that must not emit a document the Go validator refuses
 cannot rely on `apmapContractViolations` for these two rules. It states its own, stricter rule and
-checks identity itself. `analyseApmapIdentity` finds SEM-8 and SEM-10 on brushes and faces; it does not
-examine a patch, and an entity without a record makes its answer `unsupported` rather than a finding.
+checks identity itself. `analyseApmapIdentity` examines **every** identified object — entity, brush,
+face and patch — with AUE's own rule (`mandatedApmapId` is `MandatedID`), so its verdict is `clean` only
+when the Go validator would report no SEM-8 or SEM-10 either. It *repairs* only a brush or face
+(AULIBS #19 closed the gap that left a patch unexamined): a violation on an entity or a patch is a
+**finding the analysis names** — `rejections` carries the object, its address in Go's own shape
+(`entities[0].content[2]`), the rule (`sem8` for SEM-8, `sem10` for SEM-10) and the reason
+(`entity_identity`, `patch_identity`) — and the document's status is `unsupported`, so nothing is
+offered and a writer that demands `clean` refuses it. No patch repair is defined: what an `operation`
+record for a patch should say is the editor owner's decision, and no patch has been seen damaged.
 
 **How it is pinned.** `test-vectors/identity-divergence/` holds schema-valid documents, each the
 fully-derived base `valid/q3-patch-derived-ids.apmap` with one declared mutation, and an `index.json`

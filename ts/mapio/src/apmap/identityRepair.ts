@@ -49,6 +49,17 @@
  * ({@link MINTED_ID}) — that is somebody else's identity scheme and this module has no business
  * asserting anything about it.
  *
+ * ## A patch is examined, and never repaired — AULIBS #19
+ *
+ * SEMANTICS.md §11 binds SEM-8 and SEM-10 to a patch like any other object, and AUE refuses a
+ * document whose patch has no record or whose `patch_id` is not its derivation. So the analysis
+ * **walks patches** and names a violation the way it names an entity's: a rejection, with the rule
+ * broken, and the document is `unsupported`. It is *not* repaired. No patch was damaged in any of the
+ * surveyed maps (the editor carries a Quake III patch and never changes it), so there is no
+ * demonstrated signature to repair, and what a repair of one should write (an `operation` record, as
+ * for a brush) is the editor owner's decision, not a library default. Refusing is the conservative
+ * half: it keeps a Save that demands `clean` from admitting a patch the extractor then refuses.
+ *
  * ## Agreement with AUE, which is the consumer that refuses
  *
  * A violation is decided **exactly** the way `internal/apmap/semantics.go`'s `identityProblems`
@@ -72,7 +83,7 @@
  */
 import { sha256Hex } from '../hash/sha256.ts';
 import { APMAP_OPERATION, apmapIdentityComponents, deriveApmapId, type ApmapObjectKind } from './identity.ts';
-import { isApmapBrush, type ApmapBrushItem, type ApmapDocument, type ApmapEntity, type ApmapFace } from './types.ts';
+import { isApmapBrush, isApmapPatch, type ApmapBrushItem, type ApmapDocument, type ApmapEntity, type ApmapFace } from './types.ts';
 
 const UNIT_SEPARATOR = String.fromCharCode(0x1f);
 
@@ -115,6 +126,11 @@ export type IdentityRepairReplaced = 'none' | 'authored' | 'source_map' | 'packa
 export type IdentityRepairRefusal =
   /** An entity. Never demonstrated, and an entity id is the document's most-referenced identity. */
   | 'entity_identity'
+  /**
+   * A Quake III patch (AULIBS #19). It is examined and a violation is a finding, but no repair of one is
+   * defined: nothing in the wild demonstrates the damage, and what to write is the editor owner's call.
+   */
+  | 'patch_identity'
   /** An id this product does not mint, so nothing here may assert what its provenance should be. */
   | 'unrecognised_id';
 
@@ -127,7 +143,14 @@ export type IdentityRepairSubject = {
   replaced: IdentityRepairReplaced;
 };
 
-export type IdentityRepairRejection = { kind: ApmapObjectKind; id: string; where: string; reason: IdentityRepairRefusal };
+/**
+ * `rule` is the rule the object breaks — the one AUE's `identityProblems` names for it (`SEM-8` is
+ * `sem8`, `SEM-10` is `sem10`) — so a rejection is a finding and not only a refusal. `where` is AUE's
+ * own address for the object.
+ */
+export type IdentityRepairRejection = {
+  kind: ApmapObjectKind; id: string; where: string; rule: IdentityRepairRule; reason: IdentityRepairRefusal;
+};
 
 /** How many rejections an analysis carries. A bound, because this is rendered and reported. */
 export const IDENTITY_REPAIR_MAX_REJECTIONS = 20;
@@ -156,7 +179,7 @@ export type IdentityRepairAnalysis = {
   status: 'clean' | 'repairable' | 'unsupported';
   /** `''` unless `status` is `repairable`. */
   operationId: string;
-  /** Identity-bearing objects examined — entities, brushes and faces carrying an id. */
+  /** Identity-bearing objects examined — entities, brushes, faces and patches carrying an id. */
   examined: number;
   counts: IdentityRepairCounts;
   /** Bounded by {@link IDENTITY_REPAIR_MAX_REJECTIONS}; `rejected` is the true total. */
@@ -233,6 +256,11 @@ function* identified(document: ApmapDocument): Generator<Examined> {
       yield { kind: 'entity', id: entity.entity_id, where: at, record: entity.derived_from, present: 'derived_from' in entity };
     for (let c = 0; c < entity.content.length; c += 1) {
       const item = entity.content[c];
+      if (isApmapPatch(item)) {
+        if (typeof item.patch_id === 'string')
+          yield { kind: 'patch', id: item.patch_id, where: `${at}.content[${c}]`, record: item.derived_from, present: 'derived_from' in item };
+        continue;
+      }
       if (!isApmapBrush(item)) continue;
       const brushAt = `${at}.content[${c}]`;
       if (typeof item.brush_id === 'string')
@@ -301,17 +329,19 @@ function scanApmapIdentity(document: ApmapDocument): { analysis: IdentityRepairA
     const mandated = missing ? '' : mandatedApmapId(object.kind, object.record);
     if (!missing && (mandated === '' || mandated === object.id)) continue;
 
+    const rule: IdentityRepairRule = missing ? 'sem8' : 'sem10';
     const rejection = (reason: IdentityRepairRefusal) => {
       rejected += 1;
       if (rejections.length < IDENTITY_REPAIR_MAX_REJECTIONS)
-        rejections.push({ kind: object.kind, id: object.id, where: object.where, reason });
+        rejections.push({ kind: object.kind, id: object.id, where: object.where, rule, reason });
     };
     if (object.kind === 'entity') { rejection('entity_identity'); continue; }
+    if (object.kind === 'patch') { rejection('patch_identity'); continue; }
     if (!MINTED_ID[object.kind].test(object.id)) { rejection('unrecognised_id'); continue; }
 
     const replaced = missing ? 'none' : replacedClass(object.record);
     const subject: IdentityRepairSubject = {
-      kind: object.kind, id: object.id, where: object.where, rule: missing ? 'sem8' : 'sem10', replaced,
+      kind: object.kind, id: object.id, where: object.where, rule, replaced,
     };
     order.push(subject);
     subjects.set(`${object.kind}:${object.where}`, subject);

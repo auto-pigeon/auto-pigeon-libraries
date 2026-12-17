@@ -18,7 +18,7 @@ neither embeds a copy of it.
 | `parseApmapText` / `decodeApmapDocument` | APMap text → document | all | every member; a legacy document is promoted to the current version at this door | `ApmapDecodeError`: unreadable JSON, a version the contract does not hold |
 | `canonicalApmapText` | document → APMap text | all | SER-7 / SER-7Q numbers, member order | `ApmapEncodeError` |
 | `inspectApmapText` | on demand | all | — | returns issues: decode, schema (the schema matching the document's own version), semantic (`SEM-*`, groups, Quake III surfaces, identity) |
-| `analyseApmapIdentity` / `repairApmapIdentity` | on demand | all | ids never move; only false/absent `derived_from` is rewritten | `unsupported` when any object does not match a demonstrated signature |
+| `analyseApmapIdentity` / `repairApmapIdentity` | on demand | all | ids never move; only a brush's or face's false/absent `derived_from` is rewritten | `unsupported` when any object does not match a demonstrated signature — an entity or a **patch** (examined, never repaired) with a missing or wrong record is such a finding, named by object, address and rule (`sem8`/`sem10`) in `rejections` |
 
 Not here, on purpose:
 
