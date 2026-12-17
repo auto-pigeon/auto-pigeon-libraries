@@ -2,6 +2,7 @@ package apmap
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -351,3 +352,7 @@ func Plain(value Value) any {
 		return value
 	}
 }
+
+// DecodeJSONContext is DecodeJSON that will stop when ctx is done. Baseline stub: it does not
+// look at ctx yet (NEW_1245).
+func DecodeJSONContext(ctx context.Context, data []byte) (Value, error) { return DecodeJSON(data) }
