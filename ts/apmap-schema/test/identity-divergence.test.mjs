@@ -42,6 +42,7 @@ function replay(mutation, name) {
     else assert.fail(`${name}: unknown mutation target ${target}`);
   }
   if (mutation.set_brush_id !== undefined) brushOf(document).brush_id = mutation.set_brush_id;
+  if (mutation.set_patch_id !== undefined) patchOf(document).patch_id = mutation.set_patch_id;
   if (mutation.set_id_policy !== undefined) document.id_policy = mutation.set_id_policy;
   return document;
 }

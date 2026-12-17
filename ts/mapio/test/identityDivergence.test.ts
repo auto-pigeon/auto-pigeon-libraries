@@ -22,7 +22,11 @@ import { CURRENT_SCHEMA, READABLE_SCHEMAS, vector } from './support/contract.ts'
 type TsExpectation = {
   sem_issues: { rule: string; severity: string; path: string }[];
   contract_violations: number;
-  identity_analysis: { status: string; sem8: number; sem10: number };
+  identity_analysis: {
+    status: string; sem8: number; sem10: number;
+    /** Required exactly when the status is `unsupported`: the refusal names its object, rule and reason. */
+    rejections?: { kind: string; where: string; rule: string; reason: string }[];
+  };
 };
 type Entry = { file: string; rule: string | null; subject: string; relation: string; why: string; ts: TsExpectation };
 type Index = { positive: Entry & { file: string }; vectors: Entry[] };
@@ -55,7 +59,80 @@ describe('the TypeScript inspector against the shared identity-divergence index'
 
   it.each(everything)('%s: identity analysis (the editor\'s own check) reports what the index records', (_name, entry) => {
     const analysis = analyseApmapIdentity(parseApmapText(read(entry.file)));
-    expect({ status: analysis.status, sem8: analysis.counts.sem8, sem10: analysis.counts.sem10 }).toEqual(entry.ts.identity_analysis);
+    const { rejections, ...counts } = entry.ts.identity_analysis;
+    expect({ status: analysis.status, sem8: analysis.counts.sem8, sem10: analysis.counts.sem10 }).toEqual(counts);
+    // An `unsupported` verdict is a finding, so it names what it found: the object, the rule the Go validator
+    // names for it and why no repair is offered. A `clean` or `repairable` one has no rejections to pin.
+    expect(analysis.rejections.map(({ kind, where, rule, reason }) => ({ kind, where, rule, reason }))).toEqual(rejections ?? []);
+    expect(analysis.rejected).toBe((rejections ?? []).length);
+  });
+
+  it.each(everything)('%s: the rule identity analysis names is the rule the Go validator names, at the address Go names', (_name, entry) => {
+    const analysis = analyseApmapIdentity(parseApmapText(read(entry.file)));
+    const [finding] = analysis.rejections;
+    if (!finding) return;
+    // `entry.rule` is `SEM-8`/`SEM-10`; the analysis says `sem8`/`sem10`. The index pins the first problem,
+    // and every vector that rejects has one object whose rule is that one.
+    expect(`SEM-${finding.rule.slice(3)}`).toBe(entry.rule);
+  });
+});
+
+describe('a patch is an identified object like any other (SEMANTICS.md §11, AULIBS #19)', () => {
+  const withoutPatchRecord = (document: ReturnType<typeof parseApmapText>) => {
+    const copy = structuredClone(document);
+    for (const item of copy.entities[0].content) if (item.kind === 'patch') delete item.derived_from;
+    return copy;
+  };
+
+  it('a patch with no derived_from is not clean: it is a SEM-8 finding at the address Go names, and nothing is offered', () => {
+    const document = parseApmapText(read('patch-missing-derived-from.apmap'));
+    const analysis = analyseApmapIdentity(document);
+    expect(analysis.status).toBe('unsupported');
+    expect(analysis.rejections).toEqual([{ kind: 'patch', id: expect.stringMatching(/^pat_[0-9a-f]{16}$/), where: 'entities[0].content[2]', rule: 'sem8', reason: 'patch_identity' }]);
+    expect(analysis.operationId).toBe('');
+    expect(repairApmapIdentity(document)).toEqual({ outcome: 'unsupported', analysis });
+  });
+
+  it('a patch id that is not its derivation is a SEM-10 finding', () => {
+    const analysis = analyseApmapIdentity(parseApmapText(read('patch-id-is-not-its-derivation.apmap')));
+    expect(analysis.status).toBe('unsupported');
+    expect(analysis.rejections.map((r) => [r.kind, r.rule, r.where])).toEqual([['patch', 'sem10', 'entities[0].content[2]']]);
+  });
+
+  it('a correctly derived patch is clean, and the document is examined for it (the base has four object kinds)', () => {
+    const analysis = analyseApmapIdentity(parseApmapText(read('../valid/q3-patch-derived-ids.apmap')));
+    expect(analysis.status).toBe('clean');
+    expect(analysis.rejected).toBe(0);
+    // entity + brush + 6 faces + patch: the patch is walked, not skipped.
+    const brushFaces = 6;
+    expect(analysis.examined).toBe(1 + 1 + brushFaces + 1);
+  });
+
+  it('a patch whose record mandates nothing (an operation record) is not a violation, as in Go', () => {
+    const document = parseApmapText(read('../valid/q3-patch-derived-ids.apmap'));
+    const patch = document.entities[0].content.find((item) => item.kind === 'patch')!;
+    (patch as { derived_from?: unknown }).derived_from = { kind: 'operation', operation_id: 'op', operation: 'x', ordinal: 0 };
+    expect(analyseApmapIdentity(document).status).toBe('clean');
+  });
+
+  it('under id_policy minted a patch needs no record', () => {
+    const document = parseApmapText(read('minted-brush-without-derived-from.apmap'));
+    const copy = withoutPatchRecord(document);
+    expect(analyseApmapIdentity(copy).status).toBe('clean');
+  });
+
+  it('a patch finding refuses the WHOLE document, so a repairable brush beside it is not half-repaired', () => {
+    const document = withoutPatchRecord(parseApmapText(read('brush-missing-derived-from.apmap')));
+    expect(analyseApmapIdentity(parseApmapText(read('brush-missing-derived-from.apmap'))).status).toBe('repairable');
+    const analysis = analyseApmapIdentity(document);
+    expect(analysis.status).toBe('unsupported');
+    expect(analysis.counts.total).toBe(0);
+    expect(repairApmapIdentity(document).outcome).toBe('unsupported');
+  });
+
+  it('geometry-valid, unrelated objects are not findings: a brush-and-entity-only document never rejects a patch', () => {
+    for (const file of ['brush-missing-derived-from.apmap', 'face-missing-derived-from.apmap', 'brush-id-is-not-its-derivation.apmap'])
+      expect(analyseApmapIdentity(parseApmapText(read(file))).rejections.filter((r) => r.kind === 'patch'), file).toEqual([]);
   });
 });
 

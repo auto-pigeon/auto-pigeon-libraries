@@ -20,7 +20,10 @@
       "ts": {
         "sem_issues": [{ "rule": "SEM-8", "severity": "warning", "path": "/entities/0" }],
         "contract_violations": 0,
-        "identity_analysis": { "status": "unsupported", "sem8": 0, "sem10": 0 }
+        "identity_analysis": {
+          "status": "unsupported", "sem8": 0, "sem10": 0,
+          "rejections": [{ "kind": "entity", "where": "entities[0]", "rule": "sem8", "reason": "entity_identity" }]
+        }
       }
     },
     {
@@ -57,12 +60,32 @@
       "rule": "SEM-8",
       "subject": "patch",
       "relation": "go-refuses-ts-silent",
-      "why": "SEMANTICS.md says SEM-8 and SEM-10 cover a patch like any other object. Go refuses it. The TypeScript inspector is silent, AND AUP's identity analysis reports the document 'clean', so a Save that demands 'clean' admits a patch the extractor refuses: a hole in the workaround, recorded for AUP.",
+      "why": "SEMANTICS.md says SEM-8 and SEM-10 cover a patch like any other object. Go refuses it. The TypeScript inspector is silent, but since AULIBS #19 identity analysis names the patch too: it is not 'clean', it reports the same rule at the same address, and it is 'unsupported' (a patch's repair is not defined), so a Save that demands 'clean' refuses a patch the extractor refuses.",
       "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-8 entities[0].content[2]:" },
       "ts": {
         "sem_issues": [],
         "contract_violations": 0,
-        "identity_analysis": { "status": "clean", "sem8": 0, "sem10": 0 }
+        "identity_analysis": {
+          "status": "unsupported", "sem8": 0, "sem10": 0,
+          "rejections": [{ "kind": "patch", "where": "entities[0].content[2]", "rule": "sem8", "reason": "patch_identity" }]
+        }
+      }
+    },
+    {
+      "file": "patch-id-is-not-its-derivation.apmap",
+      "mutation": { "set_patch_id": "pat_00000000000000ff" },
+      "rule": "SEM-10",
+      "subject": "patch",
+      "relation": "go-refuses-ts-silent",
+      "why": "SEM-10 for a patch: the patch id is not the digest of the derived_from record beside it. Go refuses it. Identity analysis reports the same rule at the same address as the patch's SEM-8 neighbour, and, as there, refuses to offer a repair.",
+      "go": { "problems": 1, "identity_problems": 1, "first_problem_prefix": "SEM-10 entities[0].content[2]:" },
+      "ts": {
+        "sem_issues": [],
+        "contract_violations": 0,
+        "identity_analysis": {
+          "status": "unsupported", "sem8": 0, "sem10": 0,
+          "rejections": [{ "kind": "patch", "where": "entities[0].content[2]", "rule": "sem10", "reason": "patch_identity" }]
+        }
       }
     },
     {
@@ -76,7 +99,10 @@
       "ts": {
         "sem_issues": [{ "rule": "SEM-8", "severity": "warning", "path": "/entities/0" }],
         "contract_violations": 0,
-        "identity_analysis": { "status": "unsupported", "sem8": 0, "sem10": 0 }
+        "identity_analysis": {
+          "status": "unsupported", "sem8": 0, "sem10": 0,
+          "rejections": [{ "kind": "entity", "where": "entities[0]", "rule": "sem8", "reason": "entity_identity" }]
+        }
       }
     },
     {
