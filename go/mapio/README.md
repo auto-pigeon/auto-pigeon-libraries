@@ -132,8 +132,18 @@ Decoding and validating are different calls:
 
 ```go
 document, err := apmap.DecodeJSON(data)           // parses; passes no verdict
+document, err = apmap.DecodeJSONContext(ctx, data) // the same parse, which stops when ctx is done
 report, err := mapio.Validate(ctx, name, data, mapio.ValidateOptions{}) // the verdict, as a value
 ```
+
+`DecodeJSONContext` looks at its context before the first token and then every 256 tokens, through
+every member and element at any depth, and returns `ctx.Err()` itself (`context.Canceled` or
+`context.DeadlineExceeded`, never a syntax error). A decode nobody cancels is `DecodeJSON` exactly: same
+tree, order, number literals, unpaired-surrogate record, trailing-content refusal and error text. It
+starts no goroutine. `mapio.Convert` and `mapio.Validate` decode through it, so a cancel that arrives
+while a very large document is being read ends the call there (`apmap-to-q3map` answers
+`q3map_cancelled`; the other APMap-source directions return the context's error, `cancelled` in
+`RefusalOf`) instead of after the whole tree has been built.
 
 `Report` holds both layers (schema and `SEM-*`) and the identity subset, and says `Unreadable` for a
 document that is not JSON or declares a version the contract does not hold. A failed document is a

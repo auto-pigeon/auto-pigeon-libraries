@@ -149,27 +149,72 @@ func (o *Object) Len() int {
 }
 
 // DecodeJSON parses one JSON document into the Value shape above. Trailing
-// content after the document is an error, matching json.loads.
+// content after the document is an error, matching json.loads. It is
+// DecodeJSONContext with a context that is never cancelled.
 func DecodeJSON(data []byte) (Value, error) {
+	return DecodeJSONContext(context.Background(), data)
+}
+
+// decodeCancelStride is how many tokens the decoder reads between two looks at its context. A token
+// is a few hundred nanoseconds of work, so a stride of 256 keeps the check unmeasurable on a full
+// decode while a cancel is still noticed within microseconds of the token that was being read.
+const decodeCancelStride = 256
+
+// DecodeJSONContext is DecodeJSON that stops when ctx is done.
+//
+// The context is looked at before the first token and then every decodeCancelStride tokens, through
+// every object member and array element at any depth, so a cancel during the decode of a very large
+// document returns within a bounded amount of work instead of after the whole tree has been built.
+// A cancelled decode returns ctx.Err() itself (so errors.Is(err, context.Canceled) and
+// context.DeadlineExceeded hold), never a syntax error, and the partial tree is dropped.
+//
+// A decode that is not cancelled is DecodeJSON exactly: the same Values in the same order,
+// json.Number literals, the same unpaired-surrogate record, the same trailing-content refusal and
+// the same error text. It starts no goroutine and never waits: the check is inline, which is what
+// lets the library promise it touches nothing outside its arguments. A nil ctx is never cancelled.
+func DecodeJSONContext(ctx context.Context, data []byte) (Value, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber()
-	state := &jsonDecoder{Decoder: decoder, data: data}
+	state := &jsonDecoder{Decoder: decoder, data: data, ctx: ctx}
 
 	value, err := state.decodeValue()
 	if err != nil {
 		return nil, err
 	}
 	if _, err := decoder.Token(); err != io.EOF {
+		// A cancel that arrived during the last token is still a cancel, not a trailing-content
+		// verdict on a document nobody finished reading.
+		if cancelled := ctx.Err(); cancelled != nil {
+			return nil, cancelled
+		}
 		return nil, fmt.Errorf("trailing content after the JSON document")
 	}
 	return value, nil
 }
 
 // jsonDecoder is the token stream plus the raw bytes it reads, which is what lets an object member
-// be traced back to its own JSON text (see Object.replaced).
+// be traced back to its own JSON text (see Object.replaced). ctx is checked every decodeCancelStride
+// tokens; tokens counts them.
 type jsonDecoder struct {
 	*json.Decoder
-	data []byte
+	data   []byte
+	ctx    context.Context
+	tokens int
+}
+
+// cancelled returns the context's error on every decodeCancelStride-th call, and nil otherwise.
+func (decoder *jsonDecoder) cancelled() error {
+	decoder.tokens++
+	if decoder.tokens%decodeCancelStride != 0 {
+		return nil
+	}
+	return decoder.ctx.Err()
 }
 
 func (decoder *jsonDecoder) decodeValue() (Value, error) {
@@ -181,6 +226,9 @@ func (decoder *jsonDecoder) decodeValue() (Value, error) {
 }
 
 func (decoder *jsonDecoder) decodeFromToken(token json.Token) (Value, error) {
+	if err := decoder.cancelled(); err != nil {
+		return nil, err
+	}
 	switch typed := token.(type) {
 	case json.Delim:
 		switch typed {
@@ -352,7 +400,3 @@ func Plain(value Value) any {
 		return value
 	}
 }
-
-// DecodeJSONContext is DecodeJSON that will stop when ctx is done. Baseline stub: it does not
-// look at ctx yet (NEW_1245).
-func DecodeJSONContext(ctx context.Context, data []byte) (Value, error) { return DecodeJSON(data) }

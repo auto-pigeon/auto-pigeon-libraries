@@ -727,8 +727,17 @@ func fromAPMap(ctx context.Context, direction Direction, name string, data []byt
 	if err := ctx.Err(); err != nil && direction.To != FormatQ3Map {
 		return nil, err
 	}
-	document, err := apmap.DecodeJSON(data)
+	document, err := apmap.DecodeJSONContext(ctx, data)
 	if err != nil {
+		// A cancel during the decode is the context's answer, not a verdict on the JSON; it is
+		// reported exactly as the same cancel is after the decode.
+		if cancelled := ctx.Err(); cancelled != nil && errors.Is(err, cancelled) {
+			if direction.To == FormatQ3Map {
+				return nil, &apmap.Quake3MapError{Code: apmap.Q3MapCodeCancelled,
+					Message: fmt.Sprintf("the conversion was cancelled (%v)", cancelled)}
+			}
+			return nil, cancelled
+		}
 		return nil, fail("%s is not valid JSON: %v", name, err)
 	}
 
@@ -740,8 +749,8 @@ func fromAPMap(ctx context.Context, direction Direction, name string, data []byt
 		}
 	}
 	if direction.To == FormatQ3Map {
-		// Decoding is the one step that cannot stop part-way; an interrupt that arrived during it
-		// is honoured here, before validation spends as long again.
+		// A cancel that arrived after the last decode check is honoured here, before validation
+		// spends as long again.
 		if ctx.Err() != nil {
 			return nil, &apmap.Quake3MapError{Code: apmap.Q3MapCodeCancelled,
 				Message: fmt.Sprintf("the conversion was cancelled (%v)", ctx.Err())}

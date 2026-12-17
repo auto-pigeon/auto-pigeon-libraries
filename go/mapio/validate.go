@@ -2,6 +2,7 @@ package mapio
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/auto-pigeon/auto-pigeon-libraries/go/mapio/apmap"
@@ -50,8 +51,11 @@ func Validate(ctx context.Context, name string, data []byte, opts ValidateOption
 		}
 		opts.Contract = contract
 	}
-	document, err := apmap.DecodeJSON(data)
+	document, err := apmap.DecodeJSONContext(ctx, data)
 	if err != nil {
+		if cancelled := ctx.Err(); cancelled != nil && errors.Is(err, cancelled) {
+			return report, cancelled
+		}
 		report.Unreadable = fmt.Sprintf("%s is not valid JSON: %v", name, err)
 		return report, nil
 	}
