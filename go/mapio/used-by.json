@@ -10,6 +10,11 @@
       "repo": "auto-pigeon-companion",
       "usage": "cmd/mapio wraps mapio.Convert as the auto-pigeon-mapio[.exe] converter the Companion ships and supervises for every build's APMap to .map conversion, and for every other direction the library lists (q3map-to-apmap included); it reads capabilities and module identity from the library. Pinned to an exact revision in go.mod.",
       "added": "2026-10-30"
+    },
+    {
+      "repo": "auto-pigeon-tools",
+      "usage": "NEW_1258, found by the consumer-list gate. scripts/beta_upgrade/contract.py reads go/mapio/apmap/embedded/schema and its apmap-contract-provenance.json from AULIBS git history to decide which APMap schema versions the mapio library embeds at a given commit. It reads the files; it imports no Go code.",
+      "added": "2026-12-18"
     }
   ]
 }

@@ -15,6 +15,11 @@
       "repo": "auto-pigeon",
       "usage": "AUP 151. frontend/src/collaboration/offlineWorkspace/contract/ holds a byte-for-byte VENDORED copy of the six schema files and contract.ts reads them: canOffline and offlineCapabilitiesFor for what the editor may OFFER, offlineRolesWith so refusal copy naming a role is read out of the table rather than written beside it, offlineNextStates/canOfflineTransition so a control is absent in a state AUB would refuse rather than present and failing, offlineReason/isOfflineReasonRetryable so a modal is chosen by code and never by matching on server prose, offlineLimit for field bounds, isOfflinePermittedUrl for description links, and the lease timeout so the editor's countdown and the moment AUB drops the lease are the same moment. IT IS VENDORED RATHER THAN DEPENDED ON: frontend/package.json's existing file: dependency on @auto-pigeon/incident-contract only builds because AUT resolves that package and passes it to docker build as a NAMED BUILD CONTEXT, and a second such dependency would need a second context wired in auto-pigeon-tools, which AUP 151 has no permission to change - a file: dependency with no context fails npm ci at image-build time rather than at development time, which is how the AUP image stayed unbuildable from ddf3bdf until AUP 127. src/test/offlineWorkspaceContract.test.ts compares all six files and runs both shared matrices, skipping loudly with no sibling checkout. NO pane, dialog, route or store was added; the Offline UI is a later task. No package file was changed by AUP; this row is the only write.",
       "added": "2026-09-04"
+    },
+    {
+      "repo": "auto-pigeon-gallery",
+      "usage": "NEW_1258, found by the consumer-list gate. src/contracts/registry.ts names this package's entity schema as the authority for the workspace_public_card and workspace shapes AUG reads from AUB, and src/contracts/drift.test.ts reads schema/offline-workspace-entities-1.0.schema.json from the sibling checkout to hold the app's field list against it. It embeds no copy and uses no runtime code.",
+      "added": "2026-12-18"
     }
   ]
 }
